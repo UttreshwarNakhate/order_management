@@ -1,0 +1,84 @@
+/* ---------------------------------------------------------------------
+ * Fonts
+ * Display: Big Shoulders Display — condensed, industrial, signage-like.
+ * Body:    Inter — neutral, highly legible.
+ * Mono:    JetBrains Mono — receipt / ticket-printer feel for order IDs
+ *          and the status rail.
+ * ------------------------------------------------------------------- */
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  /* Base surfaces */
+  --color-surface: #eceef0; /* steel countertop */
+  --color-surface-raised: #f6f7f8;
+  --color-surface-sunken: #dfe2e5;
+  --color-ink: #1b2430; /* primary text */
+  --color-ink-muted: #5b6572;
+  --color-line: #ccd2d8;
+
+  /* Ticket / paper */
+  --color-paper: #f7f4ec;
+  --color-paper-shadow: #e3ddce;
+
+  /* Status / signal colors, grounded in kitchen equipment */
+  --color-flame: #e8542a; /* active / CTA / out for delivery */
+  --color-flame-dark: #c8431e;
+  --color-amber: #e8a33d; /* preparing / heat lamp */
+  --color-amber-dark: #c8872a;
+  --color-herb: #4c7a52; /* delivered / success */
+  --color-herb-dark: #3a5f40;
+  --color-received: #4472a8; /* order received / ticket printed */
+
+  --color-danger: #c0392b;
+  --color-danger-bg: #fbe9e7;
+
+  /* Fonts */
+  --font-display: 'Big Shoulders Display', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  /* Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-line);
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    font-weight: 700;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-flame);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .scrollbar-thin {
+    scrollbar-width: thin;
+  }
+}

@@ -1,0 +1,113 @@
+// Food Delivery Order Management — Prisma schema
+//
+// Generator uses Prisma 7's default Rust-free "prisma-client" provider.
+// Runtime queries go through a driver adapter (@prisma/adapter-mariadb)
+// rather than a bundled Rust binary — see src/database/prisma.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  ORDER_RECEIVED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  refreshTokens RefreshToken[]
+  orders        Order[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  // Stored as a hash (SHA-256) of the actual token, never the raw
+  // token itself — mirrors how passwords are hashed. See
+  // utils/token.utils.ts.
+  token     String   @unique @db.VarChar(255)
+  expiresAt DateTime @map("expires_at")
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Menu {
+  id          String   @id @default(uuid())
+  name        String
+  description String   @db.Text
+  image       String
+  price       Decimal  @db.Decimal(10, 2)
+  category    String
+  available   Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  orderItems OrderItem[]
+
+  @@index([category])
+  @@map("menu_items")
+}
+
+model Order {
+  id           String      @id @default(uuid())
+  customerName String      @map("customer_name")
+  address      String      @db.Text
+  phone        String
+  status       OrderStatus @default(ORDER_RECEIVED)
+  total        Decimal     @db.Decimal(10, 2)
+  userId       String?     @map("user_id")
+  createdAt    DateTime    @default(now()) @map("created_at")
+  updatedAt    DateTime    @updatedAt @map("updated_at")
+
+  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@map("orders")
+}
+
+model OrderItem {
+  id       String  @id @default(uuid())
+  orderId  String  @map("order_id")
+  menuId   String  @map("menu_id")
+  quantity Int
+  // Price is snapshotted at order time (menu prices can change later;
+  // historical orders must keep the price the customer actually paid).
+  price    Decimal @db.Decimal(10, 2)
+  subtotal Decimal @db.Decimal(10, 2)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menu  Menu  @relation(fields: [menuId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([menuId])
+  @@map("order_items")
+}
